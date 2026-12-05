@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # Builds docs/index.html (the xDEVS user's manual, published at
-# https://iscar-ucm.github.io/xdevs/) from ../README.org (introduction) and
+# https://iscar-ucm.github.io/xdevs/) from ../README.md (introduction) and
 # the Markdown chapters of this folder. Requires pandoc (>= 3.0).
 #
 # Usage: docs/build.sh
@@ -15,8 +15,7 @@ CHAPTERS="2-devs.md 3-getting-started.md 4-building-models.md 5-advanced-feature
 	echo "# Introduction to xDEVS"
 	echo
 	# Skip the first line of the README (its main title)
-	{ echo "#+OPTIONS: H:9 ^:{}"; tail -n +2 ../README.org; } \
-		| pandoc -f org -t gfm-tex_math_gfm+tex_math_dollars --wrap=none
+	tail -n +2 ../README.md
 	for chapter in $CHAPTERS; do
 		echo
 		cat "$chapter"
