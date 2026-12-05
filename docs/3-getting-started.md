@@ -1,25 +1,22 @@
-* Getting started with xDEVS
+# Getting started with xDEVS
 
-In this section, we introduce the basics of xDEVS by developing a simple Ping Pong model. This model is inspired by the DEVS formalism as described on Wikipedia: https://en.wikipedia.org/wiki/DEVS
+In this section, we introduce the basics of xDEVS by developing a simple Ping Pong model. This model is inspired by the DEVS formalism as described on Wikipedia: <https://en.wikipedia.org/wiki/DEVS>
 
-[[./fig/devs-pingpong.jpg]]
+![](./fig/devs-pingpong.jpg)
 
 The Ping Pong model simulates two players hitting a ball back and forth. We will define the model's behavior using output, internal transition, and external transition functions.
 
-** Output Function
+## Output Function
 
-The output function \(\lambda\) determines the output based on the current state:
+The output function $\lambda$ determines the output based on the current state:
 
-\[
-\lambda(\text{Send}, \sigma) = !\text{send}
-\]
-\[
-\lambda(\text{Wait}, \sigma) = \emptyset
-\]
+$$\lambda(\text{Send}, \sigma) = !\text{send}$$
+
+$$\lambda(\text{Wait}, \sigma) = \emptyset$$
 
 This is implemented in Python as follows:
 
-#+begin_src python
+```python
 # Version 1.0
 def lambdaf(self):
     if self.phase_is("Send"):
@@ -30,22 +27,19 @@ def lambdaf(self):
 def lambdaf(self):
     self.o_send.add("!send")
     print(f"{self.name} sends the ball")
-#+end_src
+```
 
-** Internal Transition Function
+## Internal Transition Function
 
-The internal transition function \(\delta_{int}\) updates the state based on the elapsed time:
+The internal transition function $\delta_{int}$ updates the state based on the elapsed time:
 
-\[
-\delta_{int}(\text{Send}, \sigma) = (\text{Wait}, \infty)
-\]
-\[
-\delta_{int}(\text{Wait}, \sigma) = (\text{Send}, 0.1)
-\]
+$$\delta_{int}(\text{Send}, \sigma) = (\text{Wait}, \infty)$$
+
+$$\delta_{int}(\text{Wait}, \sigma) = (\text{Send}, 0.1)$$
 
 Implemented in Python:
 
-#+begin_src python
+```python
 # Version 1.0
 def deltint(self):
     if (self.phase == "Wait"):
@@ -61,19 +55,17 @@ def deltint(self):
 # Version 3.0
 def deltint(self):
     self.hold_in("Wait", INFINITY)
-#+end_src
+```
 
-** External Transition Function
+## External Transition Function
 
-The external transition function \(\delta_{ext}\) modifies the state in response to external events:
+The external transition function $\delta_{ext}$ modifies the state in response to external events:
 
-\[
-\delta_{ext}(((\text{Wait}, \sigma), t_e), ?\text{receive}) = (\text{Send}, 0.1)
-\]
+$$\delta_{ext}(((\text{Wait}, \sigma), t_e), ?\text{receive}) = (\text{Send}, 0.1)$$
 
 Python implementation:
 
-#+begin_src python
+```python
 # Version 1.0
 def deltext(self, e):
     self.continuef(e) # VERY IMPORTANT!!!
@@ -86,13 +78,13 @@ def deltext(self, e):
     self.continuef(e) # VERY IMPORTANT!!!
     print(f"{self.name} receives the ball")
     self.hold_in("Send", 0.1)
-#+end_src
+```
 
-** Complete model implementation
+## Complete model implementation
 
 The complete Python implementation of the Ping Pong model using xDEVS is as follows:
 
-#+begin_src python
+```python
 import logging
 
 from xdevs import get_logger
@@ -153,13 +145,13 @@ if __name__ == "__main__":
     coord.initialize()
     coord.simulate(num_iters=10)
     coord.exit()
-#+end_src
+```
 
-** Running the model
+## Running the model
 
 To run the model, follow these steps on Ubuntu 22.04:
 
-#+begin_example
+```example
 sudo apt install python3 python3-pip
 pip3 install -U xdevs
 python3 ping-pong.py
@@ -171,4 +163,4 @@ Player A receives the ball
 Player A sends the ball
 Player B receives the ball
 ...
-#+end_example
+```

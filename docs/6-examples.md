@@ -1,14 +1,14 @@
-* Examples
+# Examples
 
-** Traffic light system example
+## Traffic light system example
 
-*** Problem Description
+### Problem Description
 
 In this example, we will model a simple traffic light system using the xDEVS/Python API. The traffic light will cycle through three states: Green, Yellow, and Red. Each state will have a specific duration, and the system will transition between these states in a loop. We will create an atomic model for the traffic light, which will handle the state transitions and timing. The traffic light will have one output port to indicate the current state.
 
-*** Traffic Light Model
+### Traffic Light Model
 
-#+begin_src python :tangle src/trafficlight-example.py
+```python
 from xdevs.models import Atomic, Port, Coupled
 from xdevs.sim import Coordinator, SimulationClock
 
@@ -67,35 +67,34 @@ if __name__ == "__main__":
 
     coordinator.initialize()
     coordinator.simulate(50)  # Simulate for 50 iterations
-#+end_src
+```
 
-*** Explanation
+### Explanation
 
-1. *TrafficLight Class*: This class extends the =Atomic= class from the xDEVS library. It defines the traffic light states and their durations.
-   - =initialize()=: Sets the initial state to Green and the initial time advance (=sigma=) to the green light duration.
-   - =deltint()=: Handles internal transitions between states.
-   - =lambdaf()=: Outputs the current state to the =output_port=.
-   - =exit()=: Placeholder for any cleanup operations.
-
-2. *Simulation Setup*: The main block sets up the traffic light model with specified durations for each state. It then creates a =Coordinator= to manage the simulation and runs the simulation for 50 iterations.
+1.  **TrafficLight Class**: This class extends the `Atomic` class from the xDEVS library. It defines the traffic light states and their durations.
+    - `initialize()`: Sets the initial state to Green and the initial time advance (`sigma`) to the green light duration.
+    - `deltint()`: Handles internal transitions between states.
+    - `lambdaf()`: Outputs the current state to the `output_port`.
+    - `exit()`: Placeholder for any cleanup operations.
+2.  **Simulation Setup**: The main block sets up the traffic light model with specified durations for each state. It then creates a `Coordinator` to manage the simulation and runs the simulation for 50 iterations.
 
 This example demonstrates how to model a simple traffic light system using the xDEVS/Python API, showcasing the basic principles of discrete event simulation with DEVS formalism.
 
-*** Exercise
+### Exercise
 
 Modify the previous example. There should be an output right after the change in the state, i.e., once the light turns green, yellow, or red, the output is triggered with the new color, instantaneously.
 
-** Queueing system simulation
+## Queueing system simulation
 
-*** Problem Description
+### Problem Description
 
 In this example, we will simulate a queueing system, such as a bank or a customer service center, using the xDEVS/Python API. The system will consist of a generator that produces customers, a queue where customers wait, and a server that processes the customers.
 
 The goal is to model the arrival, waiting, and service processes. We will create atomic models for the generator, queue, and server. The generator will produce customers at a specified rate. The queue will manage the waiting customers. Unlike a simple "push" system, the Server will actively "pull" customers from the Queue by sending a request message when it becomes idle. This ensures the server only receives a customer when it is ready, preventing customer loss.
 
-*** Queueing System Model
+### Queueing System Model
 
-#+begin_src python :tangle src/queueing-example.py
+```python
 import logging
 import xdevs
 from xdevs.models import Atomic, Port, Coupled
@@ -226,11 +225,11 @@ class QueueingSystem(Coupled):
         self.add_coupling(self.generator.output_port, self.queue.input_customer)
         self.add_coupling(self.queue.output_customer, self.server.input_customer)
         self.add_coupling(self.server.output_request, self.queue.input_request)
-#+end_src
+```
 
-*** Simulation setup
+### Simulation setup
 
-#+begin_src python :tangle src/queueing-example.py
+```python
 if __name__ == "__main__":
     interarrival_time = 2.0
     service_time = 5.0
@@ -241,13 +240,13 @@ if __name__ == "__main__":
 
     coordinator.initialize()
     coordinator.simulate_time(50)  # Simulate for 50 time units
-#+end_src
+```
 
-*** Results
+### Results
 
-Running the simulation script (with =interarrival_time = 2.0= and =service_time = 5.0=) will produce a log output similar to the one below. This log demonstrates the "pull" mechanism:
+Running the simulation script (with `interarrival_time = 2.0` and `service_time = 5.0`) will produce a log output similar to the one below. This log demonstrates the "pull" mechanism:
 
-#+begin_src bash
+```bash
 (.venv) xdevs@laptop:~/git/xdevs/docs/src$ python3 queueing-example.py 
 Server::Requesting customer.
 Generator::Arriving customer 1 to queue.
@@ -269,41 +268,41 @@ Queue::Customer 5 in queue. Queue size: 3
 Generator::Arriving customer 6 to queue.
 Queue::Customer 6 in queue. Queue size: 4
 ...
-#+end_src
+```
 
-*** Explanation
+### Explanation
 
-This Python script models a classic **G/G/1 queueing system** using the =xdevs= library for Discrete Event System Specification (DEVS). The system consists of three main components (Atomic models) combined into one Coupled model.
+This Python script models a classic ****G/G/1 queueing system**** using the `xdevs` library for Discrete Event System Specification (DEVS). The system consists of three main components (Atomic models) combined into one Coupled model.
 
-**** Components
+#### Components
 
-- *=Generator=*:: This model creates new =Customer= objects. It schedules an internal event to generate a new customer every =interarrival_time=. In this simulation, this time is fixed at *2.0 time units*.
-- *=Queue=*:: This model acts as a buffer. It uses a "pull-based" mechanism.
-  - It receives customers from the =Generator= and adds them to an internal list (=self.queue=).
-  - It *also* receives requests from the =Server= on its =input_request= port.
-  - Only when it has *both* a pending request from the server (=self.customer_requested= is True) *and* at least one customer in its queue, it schedules an event to send the next customer. A small delay of 0.1 time units is used to simulate moving the customer.
-- *=Server=*:: This model processes customers.
-  - When it is idle, it sends a request (=True=) on its =output_request= port to the =Queue=.
-  - When it receives a customer from the =Queue=, it enters a "busy" state and holds for the =service_time=. In this simulation, this time is fixed at *5.0 time units*.
+- **`Generator`**:: This model creates new `Customer` objects. It schedules an internal event to generate a new customer every `interarrival_time`. In this simulation, this time is fixed at **2.0 time units**.
+- **`Queue`**:: This model acts as a buffer. It uses a "pull-based" mechanism.
+  - It receives customers from the `Generator` and adds them to an internal list (`self.queue`).
+  - It **also** receives requests from the `Server` on its `input_request` port.
+  - Only when it has **both** a pending request from the server (`self.customer_requested` is True) **and** at least one customer in its queue, it schedules an event to send the next customer. A small delay of 0.1 time units is used to simulate moving the customer.
+- **`Server`**:: This model processes customers.
+  - When it is idle, it sends a request (`True`) on its `output_request` port to the `Queue`.
+  - When it receives a customer from the `Queue`, it enters a "busy" state and holds for the `service_time`. In this simulation, this time is fixed at **5.0 time units**.
   - After the service is complete, it logs the completion and immediately schedules another event to request a new customer.
 
-**** System and Simulation
+#### System and Simulation
 
-- *=QueueingSystem=*:: This is the main =Coupled= model that connects the three components:
-  - =Generator.output_port= -> =Queue.input_customer=
-  - =Queue.output_customer= -> =Server.input_customer=
-  - =Server.output_request= -> =Queue.input_request=
-- *=Simulation Run=*:: The main script initializes this =QueueingSystem= with the specified interarrival time (2.0) and service time (5.0). It then runs a simulation for a total of *50.0 time units*. The logging (e.g., "Arriving customer...", "Attending customer...") provides a trace of the discrete events as they occur during this 50-unit simulation.
+- **`QueueingSystem`**:: This is the main `Coupled` model that connects the three components:
+  - `Generator.output_port` -> `Queue.input_customer`
+  - `Queue.output_customer` -> `Server.input_customer`
+  - `Server.output_request` -> `Queue.input_request`
+- **`Simulation Run`**:: The main script initializes this `QueueingSystem` with the specified interarrival time (2.0) and service time (5.0). It then runs a simulation for a total of **50.0 time units**. The logging (e.g., "Arriving customer…", "Attending customer…") provides a trace of the discrete events as they occur during this 50-unit simulation.
 
-** Parallel Simulation Example
+## Parallel Simulation Example
 
 In this section, we will demonstrate how to run a parallel simulation using the DEVS/Java API. We will use the Experimental Frame - Processor (EFP) model as an example. The EFP model consists of a generator, a processor, and a transducer. The generator produces jobs, the processor processes them, and the transducer collects statistics.
 
-*** EFP Model
+### EFP Model
 
 The EFP model is a coupled model that integrates the generator, processor, and transducer components.
 
-#+begin_src java
+```java
 package xdevs.core.examples.efp;
 
 import java.util.logging.Level;
@@ -334,13 +333,13 @@ public class Efp extends Coupled {
         coordinator.exit();
     }
 }
-#+end_src
+```
 
-*** Generator
+### Generator
 
 The generator produces jobs at a specified period.
 
-#+begin_src java
+```java
 package xdevs.core.examples.efp;
 
 import org.w3c.dom.Element;
@@ -393,13 +392,13 @@ public class Generator extends Atomic {
         oOut.addValue(job);
     }
 }
-#+end_src
+```
 
-*** Processor
+### Processor
 
 The processor processes jobs with a given processing time.
 
-#+begin_src java
+```java
 package xdevs.core.examples.efp;
 
 import org.w3c.dom.Element;
@@ -458,13 +457,13 @@ public class Processor extends Atomic {
         oOut.addValue(currentJob);
     }
 }
-#+end_src
+```
 
-*** Transducer
+### Transducer
 
 The transducer collects statistics about the jobs and finishes the simulation when the observation time is reached.
 
-#+begin_src java
+```java
 package xdevs.core.examples.efp;
 
 import java.util.LinkedList;
@@ -568,13 +567,13 @@ public class Transducer extends Atomic {
         }
     }
 }
-#+end_src
+```
 
-*** Parallel Execution
+### Parallel Execution
 
 The parallel coordinator manages the parallel execution of the simulation.
 
-#+begin_src java
+```java
 // Complete the imports ...
 
 public class ParallelExample {
@@ -590,6 +589,6 @@ public class ParallelExample {
         coordinator.exit();
     }
 }
-#+end_src
+```
 
-This example demonstrates how to run a parallel simulation using the DEVS/Java API. The =CoordinatorParallel= class manages the parallel execution of the simulation, allowing for efficient processing of the EFP model components.
+This example demonstrates how to run a parallel simulation using the DEVS/Java API. The `CoordinatorParallel` class manages the parallel execution of the simulation, allowing for efficient processing of the EFP model components.

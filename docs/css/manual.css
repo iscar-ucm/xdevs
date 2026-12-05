@@ -1,0 +1,50 @@
+/* xDEVS user's manual: layout with a fixed table of contents on the left */
+html { font-size: 16px; }
+body {
+	max-width: none;
+	margin: 0;
+	padding: 2em 3em 3em 340px;
+	font-family: "Lato", "Helvetica Neue", Arial, sans-serif;
+	line-height: 1.6;
+	color: #404040;
+	background: #fcfcfc;
+}
+body > * { max-width: 960px; }
+header#title-block-header { border-bottom: 1px solid #e1e4e5; margin-bottom: 2em; }
+h1, h2, h3, h4, h5 { font-family: "Roboto Slab", Georgia, serif; color: #2980b9; line-height: 1.3; }
+h1 { margin-top: 2em; border-bottom: 1px solid #e1e4e5; padding-bottom: .3em; }
+h1.title { margin-top: 0; border: none; color: #333; }
+a { color: #2980b9; text-decoration: none; }
+a:hover { text-decoration: underline; }
+img { max-width: 100%; }
+code { font-size: 90%; background: #fff; border: 1px solid #e1e4e5; padding: 0 4px; color: #e74c3c; }
+pre { background: #f8f8f8; border: 1px solid #e1e4e5; padding: 12px; overflow-x: auto; line-height: 1.4; }
+pre code { border: none; padding: 0; color: inherit; background: none; }
+div.sourceCode { background: #f8f8f8; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid #e1e4e5; padding: 4px 8px; }
+
+nav#TOC {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 300px;
+	height: 100vh;
+	overflow-y: auto;
+	box-sizing: border-box;
+	padding: 1.5em 1em;
+	background: #343131;
+	font-size: 90%;
+}
+nav#TOC::before { content: "xDEVS user's manual"; display: block; color: #fff; font-weight: bold; font-size: 120%; margin-bottom: 1em; }
+nav#TOC ul { list-style: none; padding-left: 0; margin: 0; }
+nav#TOC ul ul { padding-left: 1em; }
+nav#TOC li { margin: .3em 0; }
+nav#TOC > ul > li > a { color: #fff; font-weight: bold; }
+nav#TOC a { color: #b3b3b3; }
+nav#TOC a:hover { color: #fff; }
+
+@media (max-width: 900px) {
+	body { padding: 1em; }
+	nav#TOC { position: static; width: auto; height: auto; }
+}
